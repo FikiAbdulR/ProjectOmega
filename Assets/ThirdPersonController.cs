@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Animations.Rigging; // butuh package "Animation Rigging" (com.unity.animation.rigging)
+using UnityEngine.Rendering.PostProcessing; // untuk PostProcessVolume (Post Processing Stack v2)
 
 // Simple Third Person Controller + Camera Look
 // Requirement: Unity Input System package (Edit > Project Settings > Player > Active Input Handling = Input System Package (New))
@@ -41,19 +42,35 @@ public class ThirdPersonController : MonoBehaviour
     [SerializeField] private Transform[] focusTargets;           // daftar target yang bisa di-lock (Target 1, Target 2, dst)
     [SerializeField] private MultiAimConstraint headAimConstraint; // Multi-Aim Constraint di kepala (Animation Rigging)
     [SerializeField] private float focusCameraLerpSpeed = 6f;    // seberapa cepat kamera "snap" ke target
+    [SerializeField] private float focusReleaseLerpSpeed = 6f;   // seberapa cepat kamera lerp BALIK ke arah mouse saat fokus dilepas (bukan snap)
     [SerializeField] private float headAimWeightLerpSpeed = 8f;  // seberapa cepat kepala mulai/berhenti menoleh
     [SerializeField] private float lockFacingLerpSpeed = 10f;    // seberapa cepat body player menghadap target saat fokus (dipakai buat orbit WASD)
+    [SerializeField] private float focusTargetSwitchCooldown = 1f; // jeda minimal (detik) sebelum boleh reselect target terdekat, supaya tidak flicker
 
     [Header("Shift Head IK")]
     [SerializeField] private TwoBoneIKConstraint shiftHeadIKFront; // aktif (weight 1) saat Shift + jalan ke depan (W)
     [SerializeField] private TwoBoneIKConstraint shiftHeadIKBack;  // aktif (weight 1) saat Shift + jalan mundur (S)
     [SerializeField] private float shiftHeadIKLerpSpeed = 8f; // seberapa cepat transisi weight-nya
 
+    [Header("Aim (RMB) Arm IK")]
+    [SerializeField] private TwoBoneIKConstraint aimArmIKRight; // Two Bone IK Constraint tangan KANAN, weight 1 saat klik kanan (aim) ditahan, 0 saat dilepas
+    [SerializeField] private TwoBoneIKConstraint aimArmIKLeft;  // Two Bone IK Constraint tangan KIRI, sama kondisinya kayak tangan kanan
+    [SerializeField] private float aimArmIKLerpSpeed = 10f; // seberapa cepat transisi weight-nya (makin besar makin cepat "nyiap")
+
     [Header("Boost / Stamina System")]
     [SerializeField] private float maxBoost = 100f;
     [SerializeField] private float boostDrainRate = 25f;  // berkurang per detik saat Shift dipakai buat boost
     [SerializeField] private float boostRegenRate = 15f;  // terisi per detik saat tidak dipakai & tidak cooldown
     [SerializeField] private float boostCooldownDuration = 2f; // detik, dipaksa nunggu setelah boost habis total (0)
+
+    [Header("Sprint Post Processing")]
+    [SerializeField] private PostProcessVolume sprintPostProcessVolume; // Post-process Volume yang weight-nya di-toggle saat sprint
+
+    [Header("Camera Collision (Anti-Clipping)")]
+    [SerializeField] private LayerMask cameraCollisionMask = ~0;     // layer tembok/obstacle yang dicek biar kamera tidak nembus
+    [SerializeField] private float cameraCollisionRadius = 0.3f;     // radius SphereCast, juga radius gizmo yang digambar
+    [SerializeField] private float cameraCollisionBuffer = 0.2f;     // jarak aman ekstra dari permukaan tembok
+    [SerializeField] private float cameraCollisionLerpSpeed = 12f;   // seberapa cepat kamera maju/mundur (mendekat saat kena tembok, kembali saat menjauh)
 
     private CharacterController controller;
     private Vector3 velocity;
@@ -65,11 +82,15 @@ public class ThirdPersonController : MonoBehaviour
     private float rotationVelocity;
     private bool isSprinting;
     private int currentFocusIndex = -1; // -1 = none, 0 = target 1, 1 = target 2, dst
+    private float focusSwitchCooldownTimer; // hitung mundur sebelum boleh reselect target terdekat lagi
 
     private float currentBoost;   // sisa boost saat ini (0..maxBoost)
     private float cooldownTimer;  // hitung mundur cooldown saat boost habis total
     private bool isOnCooldown;
     private bool canSprint;       // true kalau boleh sprint frame ini (ada boost & tidak cooldown)
+
+    private Vector3 desiredCameraLocalPos; // posisi lokal kamera "ideal" (diambil dari setup Inspector/hierarchy)
+    private float currentCameraDistance;   // jarak aktual kamera sekarang dari cameraPivot (bisa memendek kalau kena tembok)
 
     // Dibaca script lain (mis. efek trail kaki) buat tahu apakah player sedang napak tanah
     public bool IsGrounded { get; private set; }
@@ -91,6 +112,10 @@ public class ThirdPersonController : MonoBehaviour
         if (playerCamera != null)
         {
             playerCamera.fieldOfView = normalFOV;
+
+            // Simpan posisi lokal kamera apa adanya dari setup hierarchy/Inspector sebagai jarak "ideal"
+            desiredCameraLocalPos = playerCamera.transform.localPosition;
+            currentCameraDistance = desiredCameraLocalPos.magnitude;
         }
     }
 
@@ -107,8 +132,16 @@ public class ThirdPersonController : MonoBehaviour
         HandleBoostSystem();
         HandleMovementAndJump();
         HandleSprintFOV();
+        HandleSprintPostProcess();
         HandleHeadAimWeight();
         HandleShiftHeadIK();
+        HandleAimArmIK();
+    }
+
+    private void LateUpdate()
+    {
+        // Dijalankan setelah Update supaya cameraPivot sudah pasti selesai dirotasi/diposisikan frame ini
+        HandleCameraCollision();
     }
 
     private void HandleCameraLook()
@@ -135,10 +168,13 @@ public class ThirdPersonController : MonoBehaviour
         }
         else
         {
-            // Mode fokus CURSOR (default): player mengikuti rotasi horizontal mouse seperti biasa
+            // Mode fokus CURSOR (default): player mengikuti rotasi horizontal mouse seperti biasa,
+            // tapi kamera di-lerp menuju arah mouse (bukan langsung snap) supaya transisi dari
+            // mode fokus TARGET kembali ke cursor terasa halus, bukan tiba-tiba loncat.
             playerYaw += lookDelta.x * mouseSensitivity * Time.deltaTime * 10f;
-            cameraYaw = playerYaw;
-            cameraPitch = cursorPitch;
+
+            cameraYaw = Mathf.LerpAngle(cameraYaw, playerYaw, focusReleaseLerpSpeed * Time.deltaTime);
+            cameraPitch = Mathf.LerpAngle(cameraPitch, cursorPitch, focusReleaseLerpSpeed * Time.deltaTime);
         }
 
         // Player selalu diterapkan dari playerYaw (mouse saat bebas, atau arah-ke-target saat lock)
@@ -237,6 +273,14 @@ public class ThirdPersonController : MonoBehaviour
         );
     }
 
+    // Weight Volume post-processing: 1 saat Shift + salah satu WASD ditekan (isSprinting), 0 kalau tidak
+    private void HandleSprintPostProcess()
+    {
+        if (sprintPostProcessVolume == null) return;
+
+        sprintPostProcessVolume.weight = isSprinting ? 1f : 0f;
+    }
+
     // ---------------- Boost / Stamina ----------------
 
     // Aturan:
@@ -287,29 +331,71 @@ public class ThirdPersonController : MonoBehaviour
 
     // ---------------- Focus / Lock-On ----------------
 
+    // Tahan Q -> fokus ke target TERDEKAT dari player, dipilih SEKALI di awal lalu di-LOCK (tidak flicker
+    // walau player berdiri di antara 2 target yang jaraknya mirip). Baru boleh reselect target terdekat
+    // lagi setelah focusTargetSwitchCooldown detik berlalu sejak fokus terakhir (bukan tiap frame).
+    // Lepas Q -> balik ke mode cursor (none).
     private void HandleFocusInput()
     {
         Keyboard kb = Keyboard.current;
-        if (kb == null) return;
+        bool qHeld = kb != null && kb.qKey.isPressed;
 
-        if (kb.qKey.wasPressedThisFrame)
+        if (qHeld && focusTargets != null && focusTargets.Length > 0)
         {
-            CycleFocusTarget();
+            if (currentFocusIndex == -1)
+            {
+                // Baru mulai fokus -> pilih target terdekat langsung, lalu lock
+                currentFocusIndex = GetClosestFocusTargetIndex();
+                SetHeadAimSource(GetCurrentFocusTarget());
+                focusSwitchCooldownTimer = focusTargetSwitchCooldown;
+            }
+            else
+            {
+                // Sudah lock ke satu target -> tunggu cooldown dulu sebelum boleh reselect
+                focusSwitchCooldownTimer -= Time.deltaTime;
+
+                if (focusSwitchCooldownTimer <= 0f)
+                {
+                    int closestIndex = GetClosestFocusTargetIndex();
+                    if (closestIndex != -1 && closestIndex != currentFocusIndex)
+                    {
+                        currentFocusIndex = closestIndex;
+                        SetHeadAimSource(GetCurrentFocusTarget());
+                    }
+
+                    focusSwitchCooldownTimer = focusTargetSwitchCooldown; // reset cooldown buat siklus berikutnya
+                }
+            }
+        }
+        else if (currentFocusIndex != -1)
+        {
+            // Q dilepas (atau tidak ada target sama sekali) -> balik ke none
+            currentFocusIndex = -1;
+            focusSwitchCooldownTimer = 0f;
+            SetHeadAimSource(null);
         }
     }
 
-    // Urutan cycle: None -> Target 1 -> Target 2 -> ... -> None (ulang dari awal)
-    private void CycleFocusTarget()
+    // Cari index target dengan jarak terdekat ke player. Return -1 kalau tidak ada target valid.
+    private int GetClosestFocusTargetIndex()
     {
-        if (focusTargets == null || focusTargets.Length == 0) return;
+        int closestIndex = -1;
+        float closestSqrDistance = float.MaxValue;
 
-        currentFocusIndex++;
-        if (currentFocusIndex >= focusTargets.Length)
+        for (int i = 0; i < focusTargets.Length; i++)
         {
-            currentFocusIndex = -1; // balik ke "none"
+            Transform t = focusTargets[i];
+            if (t == null) continue;
+
+            float sqrDistance = (t.position - transform.position).sqrMagnitude;
+            if (sqrDistance < closestSqrDistance)
+            {
+                closestSqrDistance = sqrDistance;
+                closestIndex = i;
+            }
         }
 
-        SetHeadAimSource(GetCurrentFocusTarget());
+        return closestIndex;
     }
 
     private Transform GetCurrentFocusTarget()
@@ -377,5 +463,77 @@ public class ThirdPersonController : MonoBehaviour
         {
             shiftHeadIKBack.weight = Mathf.Lerp(shiftHeadIKBack.weight, targetBackWeight, shiftHeadIKLerpSpeed * Time.deltaTime);
         }
+    }
+
+    // Weight Two Bone IK Constraint kedua lengan: lerp ke 1 saat RMB (aim) ditahan, ke 0 saat dilepas
+    private void HandleAimArmIK()
+    {
+        if (aimArmIKRight == null && aimArmIKLeft == null) return;
+
+        Mouse mouse = Mouse.current;
+        bool isAiming = mouse != null && mouse.rightButton.isPressed;
+        float targetWeight = isAiming ? 1f : 0f;
+
+        if (aimArmIKRight != null)
+        {
+            aimArmIKRight.weight = Mathf.Lerp(aimArmIKRight.weight, targetWeight, aimArmIKLerpSpeed * Time.deltaTime);
+        }
+
+        if (aimArmIKLeft != null)
+        {
+            aimArmIKLeft.weight = Mathf.Lerp(aimArmIKLeft.weight, targetWeight, aimArmIKLerpSpeed * Time.deltaTime);
+        }
+    }
+
+    // ---------------- Camera Collision (Anti-Clipping) ----------------
+
+    // SphereCast dari cameraPivot menuju posisi kamera "ideal".
+    // Kalau kena tembok, kamera dimajukan (jaraknya dipendekkan) sampai titik aman sebelum tembok.
+    // Kalau sudah tidak ada halangan lagi, kamera pelan-pelan kembali ke jarak ideal semula.
+    private void HandleCameraCollision()
+    {
+        if (playerCamera == null || cameraPivot == null) return;
+
+        Vector3 origin = cameraPivot.position;
+        Vector3 desiredWorldPos = cameraPivot.TransformPoint(desiredCameraLocalPos);
+        Vector3 toCamera = desiredWorldPos - origin;
+        float desiredDistance = toCamera.magnitude;
+
+        if (desiredDistance < 0.0001f)
+        {
+            playerCamera.transform.localPosition = desiredCameraLocalPos;
+            return;
+        }
+
+        Vector3 dir = toCamera / desiredDistance;
+        float targetDistance = desiredDistance;
+
+        if (Physics.SphereCast(origin, cameraCollisionRadius, dir, out RaycastHit hit, desiredDistance, cameraCollisionMask, QueryTriggerInteraction.Ignore))
+        {
+            // Kena tembok -> pendekkan jarak sampai sedikit sebelum titik tumbukan (dikasih buffer)
+            targetDistance = Mathf.Clamp(hit.distance - cameraCollisionBuffer, 0.1f, desiredDistance);
+        }
+
+        // Lerp jarak aktual menuju target: memendek cepat saat kena tembok, memanjang lagi saat menjauh
+        currentCameraDistance = Mathf.Lerp(currentCameraDistance, targetDistance, cameraCollisionLerpSpeed * Time.deltaTime);
+
+        // Geser posisi kamera di sepanjang garis pivot->posisi ideal, sesuai jarak aktual yang sudah dihitung
+        playerCamera.transform.localPosition = desiredCameraLocalPos.normalized * currentCameraDistance;
+    }
+
+    // Gizmo: garis dari cameraPivot ke posisi kamera ideal + lingkaran radius SphereCast,
+    // supaya kelihatan di Scene View seberapa "tebal" area yang dipakai buat cek tembok.
+    private void OnDrawGizmosSelected()
+    {
+        if (cameraPivot == null || playerCamera == null) return;
+
+        Vector3 localOffset = Application.isPlaying ? desiredCameraLocalPos : playerCamera.transform.localPosition;
+        Vector3 origin = cameraPivot.position;
+        Vector3 targetPos = cameraPivot.TransformPoint(localOffset);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(origin, targetPos);
+        Gizmos.DrawWireSphere(targetPos, cameraCollisionRadius);
+        Gizmos.DrawWireSphere(origin, 0.1f);
     }
 }
