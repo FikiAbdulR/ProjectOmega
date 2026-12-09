@@ -22,6 +22,11 @@ public class SprintEffect : MonoBehaviour
     public bool requireGrounded = true; // true: effect only plays while sprinting AND grounded (e.g. ground dust).
                                         // false: effect plays whenever sprinting, regardless of ground state
                                         // (e.g. a wind/speed-line effect that should keep going through a jump).
+    public bool allowDuringAimSlowMovement = true; // false: force the effect OFF while aiming and moving
+                                                   // backward/sideways (the reduced-speed state) - even if
+                                                   // other conditions would otherwise trigger it. Useful if
+                                                   // e.g. this effect looks wrong/too strong at the slower
+                                                   // ADS strafe speed and you'd rather suppress it there.
 
     bool particlesActive; // tracks last Play/Stop state so we only call them on transitions, not every frame
 
@@ -30,7 +35,8 @@ public class SprintEffect : MonoBehaviour
         if (movement == null || dustParticles == null) return;
 
         bool groundedOk = !requireGrounded || movement.IsGrounded;
-        bool wantActive = movement.IsSprinting && groundedOk;
+        bool aimSlowBlocked = !allowDuringAimSlowMovement && movement.IsAiming && movement.IsAimMovingSlow;
+        bool wantActive = movement.IsSprinting && groundedOk && !aimSlowBlocked;
 
         if (wantActive == particlesActive) return; // no state change -> do nothing, avoid re-triggering Play() every frame
 

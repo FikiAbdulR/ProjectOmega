@@ -1,0 +1,53 @@
+using UnityEngine;
+
+public class MissileLauncher : MonoBehaviour
+{
+    [Header("References")]
+    public Rocket rocketPrefab;
+    public Transform muzzle;          // where rockets spawn (empty child, Z axis pointing out)
+    public Transform target;          // the player
+
+    [Header("Salvo")]
+    public int missilesPerSalvo = 4;     // how many rockets spawn at once
+    public float salvoCooldown = 3f;     // delay before the next salvo while player stays in range
+    [Range(0f, 180f)]
+    public float spreadAngle = 180f;     // random launch spread in degrees (180 = every direction, 0 = straight)
+
+    [Header("Targeting")]
+    public float detectionRange = 40f;       // salvo triggers when player is inside this range
+
+    float nextSalvoTime;
+
+    void Update()
+    {
+        if (target == null || rocketPrefab == null) return;
+        if (Time.time < nextSalvoTime) return;
+
+        if (Vector3.Distance(transform.position, target.position) <= detectionRange)
+        {
+            FireSalvo();
+        }
+    }
+
+    void FireSalvo()
+    {
+        Transform spawn = muzzle != null ? muzzle : transform;
+
+        for (int i = 0; i < missilesPerSalvo; i++)
+        {
+            // Random launch direction inside the spread cone (180 = full sphere)
+            Vector3 dir = Vector3.Slerp(spawn.forward, Random.onUnitSphere, spreadAngle / 180f);
+
+            Rocket rocket = Instantiate(rocketPrefab, spawn.position, Quaternion.LookRotation(dir));
+            rocket.Init(target, transform);
+        }
+
+        nextSalvoTime = Time.time + salvoCooldown;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, detectionRange);
+    }
+}
