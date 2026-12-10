@@ -4986,7 +4986,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82ed948e27a0e8f4fb02ed7139999ceb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SprintDustEffect
-  movement: {fileID: 1859793086048742596}
+  playerMovement: {fileID: 1859793086048742596}
+  enemyAI: {fileID: 0}
   dustParticles: {fileID: 4619471538236213875}
   requireGrounded: 0
   allowDuringAimSlowMovement: 0
@@ -9857,7 +9858,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82ed948e27a0e8f4fb02ed7139999ceb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SprintDustEffect
-  movement: {fileID: 1859793086048742596}
+  playerMovement: {fileID: 1859793086048742596}
+  enemyAI: {fileID: 0}
   dustParticles: {fileID: 5195646300501372948}
   requireGrounded: 0
   allowDuringAimSlowMovement: 0
@@ -14728,7 +14730,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82ed948e27a0e8f4fb02ed7139999ceb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SprintDustEffect
-  movement: {fileID: 1859793086048742596}
+  playerMovement: {fileID: 0}
+  enemyAI: {fileID: 0}
   dustParticles: {fileID: 1072695637355346911}
   requireGrounded: 1
   allowDuringAimSlowMovement: 1
@@ -15654,7 +15657,7 @@ CharacterController:
   m_StepOffset: 0.3
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 1, z: 0}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &1859793086048742596
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15699,6 +15702,7 @@ MonoBehaviour:
   leftFootRestPose: {fileID: 2402317584534080118}
   rightFootRestPose: {fileID: 4461770893748312278}
   characterController: {fileID: 3988614552543512836}
+  navAgent: {fileID: 0}
   airborneBlendTime: 0.08
   airborneFootLift: 0.12
   legIKRig: {fileID: 2082562176023205696}
@@ -15711,7 +15715,7 @@ MonoBehaviour:
   stepDuration: 0.3
   stepHeight: 0.2
   easeAmount: 0
-  strideLeadFactor: 0.426
+  strideLeadFactor: 0.4
   maxStepDistance: 2.5
   maxFootDistance: 0.2
   useGroundRaycast: 1
@@ -20621,7 +20625,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82ed948e27a0e8f4fb02ed7139999ceb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SprintDustEffect
-  movement: {fileID: 1859793086048742596}
+  playerMovement: {fileID: 0}
+  enemyAI: {fileID: 0}
   dustParticles: {fileID: 2691515602631595752}
   requireGrounded: 1
   allowDuringAimSlowMovement: 1
@@ -20652,7 +20657,7 @@ Transform:
   m_GameObject: {fileID: 8139863896670019509}
   serializedVersion: 2
   m_LocalRotation: {x: 0.26208088, y: -0.63052875, z: -0.10838135, w: 0.7224961}
-  m_LocalPosition: {x: 0.010063033, y: -0.0051000896, z: 0.006}
+  m_LocalPosition: {x: 0.0100630345, y: -0.0051000877, z: 0.005999981}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -20888,7 +20893,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 590904a3f8398f84f953cfb1d205a480, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.54
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 590904a3f8398f84f953cfb1d205a480, type: 3}
       propertyPath: m_LocalPosition.z

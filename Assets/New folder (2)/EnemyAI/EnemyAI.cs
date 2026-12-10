@@ -14,6 +14,10 @@ using UnityEngine.AI;
 /// AimIK: assign (atau otomatis dicari di child). AI hanya memanggil aimIK.SetAiming() saat Attack
 /// (on/off). Arah bidik diatur sepenuhnya oleh rig di sisi AimIK. "Use Own Input" dimatikan otomatis di Awake.
 ///
+/// Sprint: aktif selama Alert (jika sprintWhileApproaching). Setelah masuk Attack, sprint
+/// tetap aktif sampai kecepatan NYATA agent turun ke level strafe, lalu mati dan tidak
+/// menyala lagi sampai kembali ke Alert.
+///
 /// Attach to the SAME root GameObject that "body" points to in ProceduralWalkCycle.
 /// Do NOT put a CharacterController / ThirdPersonMovement on the AI
 /// (it conflicts with NavMeshAgent).
@@ -50,6 +54,7 @@ public class EnemyAI : MonoBehaviour
     [Header("Alert (approach)")]
     public float alertSpeed = 3.5f;
     public bool sprintWhileApproaching = false; // true = walkCycle.SetSprinting(true) while chasing (hands legs to animation)
+    public float sprintExitMargin = 0.3f;    // sprint mati saat kecepatan nyata <= strafeSpeed + nilai ini (hanya di Attack)
     public float repathInterval = 0.2f;
     public float loseTargetTime = 4f;        // seconds searching last known position before giving up
     public float alertTurnSpeed = 8f;        // used when facing target while standing still
@@ -75,6 +80,11 @@ public class EnemyAI : MonoBehaviour
 
     public State CurrentState { get; private set; } = State.Wandering;
 
+    // --- Dibaca oleh SprintEffect / walk cycle ---
+    public bool IsSprinting => sprintActive;
+    public bool IsGrounded => agent != null && agent.isOnNavMesh;
+    public bool IsAiming => CurrentState == State.Attack;
+
     NavMeshAgent agent;
     float idleTimer;
     bool waitingAtPoint;
@@ -85,6 +95,7 @@ public class EnemyAI : MonoBehaviour
     float strafeTimer;
     float attackTimer;
     int burstRemaining;
+    bool sprintActive;
 
     void Awake()
     {
@@ -126,11 +137,13 @@ public class EnemyAI : MonoBehaviour
 
     void Update()
     {
+        UpdateSprintState();
+
         // Walk cycle needs to know we're grounded (no CharacterController here).
         if (walkCycle != null)
         {
-            walkCycle.SetGrounded(agent.isOnNavMesh);
-            walkCycle.SetSprinting(CurrentState == State.Alert && sprintWhileApproaching);
+            walkCycle.SetGrounded(IsGrounded);
+            walkCycle.SetSprinting(IsSprinting);
         }
 
         // Keep the MultiAimConstraint source objects pointed at the current target
@@ -155,6 +168,34 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
+    // ---------------------------------------------------------------- Sprint
+
+    /// <summary>
+    /// Alert: sprint aktif (jika diizinkan). Attack: sprint dipertahankan sampai kecepatan
+    /// nyata agent turun ke level strafe, lalu mati dan tidak menyala lagi (termasuk saat
+    /// mundur dengan retreatSpeed) sampai kembali ke Alert.
+    /// </summary>
+    void UpdateSprintState()
+    {
+        if (!sprintWhileApproaching) { sprintActive = false; return; }
+
+        switch (CurrentState)
+        {
+            case State.Alert:
+                sprintActive = true;
+                break;
+
+            case State.Attack:
+                if (sprintActive && agent.velocity.magnitude <= strafeSpeed + sprintExitMargin)
+                    sprintActive = false;
+                break;
+
+            default:
+                sprintActive = false;
+                break;
+        }
+    }
+
     // ---------------------------------------------------------------- States
 
     void EnterState(State s)
@@ -171,6 +212,7 @@ public class EnemyAI : MonoBehaviour
             case State.Wandering:
                 agent.isStopped = false;
                 agent.updateRotation = true;
+                agent.autoBraking = true;
                 agent.speed = wanderSpeed;
                 agent.stoppingDistance = 0f;
                 PickWanderPoint();
@@ -179,6 +221,7 @@ public class EnemyAI : MonoBehaviour
             case State.Alert:
                 agent.isStopped = false;
                 agent.updateRotation = true;
+                agent.autoBraking = true;
                 agent.speed = alertSpeed;
                 agent.stoppingDistance = attackRange * 0.8f; // stop just inside attack range
                 repathTimer = 0f;
