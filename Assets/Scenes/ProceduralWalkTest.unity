@@ -175,9 +175,17 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0.005999981
       objectReference: {fileID: 0}
+    - target: {fileID: 4375598034024504931, guid: a4b8d6dc5dd2a4848ab390fbf2f04736, type: 3}
+      propertyPath: m_AngularSpeed
+      value: 360
+      objectReference: {fileID: 0}
     - target: {fileID: 7526733380784319570, guid: a4b8d6dc5dd2a4848ab390fbf2f04736, type: 3}
       propertyPath: m_Name
       value: Mecha-AI (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7526733380784319570, guid: a4b8d6dc5dd2a4848ab390fbf2f04736, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -472,12 +480,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCamera
   target: {fileID: 2126636241}
-  targetOffset: {x: 0, y: 3, z: 1}
+  targetOffset: {x: -1, y: 3, z: -1}
   movement: {fileID: 2126636243}
   sprintVolume: {fileID: 1756814523}
   sprintVolumeSmoothTime: 0.15
   cam: {fileID: 182823149}
-  baseFov: 60
+  baseFov: 65
   sprintFovMultiplier: 1.15
   sprintFovSmoothTime: 0.15
   mouseSensitivity: 2
@@ -4964,9 +4972,17 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0.006
       objectReference: {fileID: 0}
+    - target: {fileID: 4375598034024504931, guid: a4b8d6dc5dd2a4848ab390fbf2f04736, type: 3}
+      propertyPath: m_AngularSpeed
+      value: 360
+      objectReference: {fileID: 0}
     - target: {fileID: 7526733380784319570, guid: a4b8d6dc5dd2a4848ab390fbf2f04736, type: 3}
       propertyPath: m_Name
       value: Mecha-AI
+      objectReference: {fileID: 0}
+    - target: {fileID: 7526733380784319570, guid: a4b8d6dc5dd2a4848ab390fbf2f04736, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6140,9 +6156,17 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0.006
       objectReference: {fileID: 0}
+    - target: {fileID: 4375598034024504931, guid: a4b8d6dc5dd2a4848ab390fbf2f04736, type: 3}
+      propertyPath: m_AngularSpeed
+      value: 360
+      objectReference: {fileID: 0}
     - target: {fileID: 7526733380784319570, guid: a4b8d6dc5dd2a4848ab390fbf2f04736, type: 3}
       propertyPath: m_Name
       value: Mecha-AI (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7526733380784319570, guid: a4b8d6dc5dd2a4848ab390fbf2f04736, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7906,10 +7930,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1320081960007648288, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
-      propertyPath: aimSource
-      value: 
-      objectReference: {fileID: 2126636243}
+    - target: {fileID: 1859793086048742596, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
+      propertyPath: gravity
+      value: -30
+      objectReference: {fileID: 0}
+    - target: {fileID: 1859793086048742596, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
+      propertyPath: jumpHeight
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 1859793086048742596, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
       propertyPath: cameraTransform
       value: 
@@ -7954,22 +7982,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3508713792581018510, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
-      propertyPath: m_IsLocked
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3508713792581018510, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
-      propertyPath: m_TranslationAtRest.y
-      value: -0.0051000896
-      objectReference: {fileID: 0}
-    - target: {fileID: 3508713792581018510, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
-      propertyPath: m_TranslationAtRest.z
-      value: 0.006
-      objectReference: {fileID: 0}
-    - target: {fileID: 3508713792581018510, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
-      propertyPath: m_TranslationOffset.z
-      value: 0.0017857519
-      objectReference: {fileID: 0}
     - target: {fileID: 3658101711141826364, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.010063037
@@ -7986,14 +7998,6 @@ PrefabInstance:
       propertyPath: m_Data.m_SourceObjects.m_Item0.transform
       value: 
       objectReference: {fileID: 1285567574}
-    - target: {fileID: 4020771161755280973, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4020771161755280973, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4437961140005061924, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
       propertyPath: m_Data.m_SourceObjects.m_Item0.transform
       value: 
@@ -8009,14 +8013,6 @@ PrefabInstance:
     - target: {fileID: 8071250720425092150, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
       propertyPath: m_Name
       value: Mecha
-      objectReference: {fileID: 0}
-    - target: {fileID: 8071250720425092150, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8071250720425092150, guid: b4c57cd5176396842832187c6a3a66a8, type: 3}
-      propertyPath: m_TagString
-      value: Player
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

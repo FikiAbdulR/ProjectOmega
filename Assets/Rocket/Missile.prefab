@@ -4867,7 +4867,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82ed948e27a0e8f4fb02ed7139999ceb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SprintDustEffect
-  movement: {fileID: 0}
+  playerMovement: {fileID: 0}
+  enemyAI: {fileID: 0}
   dustParticles: {fileID: 7712388445251891728}
   requireGrounded: 0
   allowDuringAimSlowMovement: 0
@@ -6515,9 +6516,14 @@ MonoBehaviour:
   speedUpDuration: 2
   turnSpeed: 400
   trackUpdateInterval: 0.1
+  seekerRange: 80
+  seekerFOV: 60
+  decoyRange: 40
+  arriveDistance: 3
   lifetime: 10
   explosionRadius: 4
   explosionEffect: {fileID: 677525177299623310, guid: 37b9d77d19f28174e96400bac5da213c, type: 3}
+  effectLifetime: 3
 --- !u!65 &2223458289827951935
 BoxCollider:
   m_ObjectHideFlags: 0
