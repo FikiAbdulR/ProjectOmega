@@ -6,6 +6,8 @@ public class MissileLauncher : MonoBehaviour
     public Rocket rocketPrefab;
     public Transform muzzle;          // where rockets spawn (empty child, Z axis pointing out)
     public Transform target;          // the player
+    public AudioSource audioSource;
+    public AudioClip salvoClip;
 
     [Header("Salvo")]
     public int missilesPerSalvo = 4;     // how many rockets spawn at once
@@ -41,6 +43,9 @@ public class MissileLauncher : MonoBehaviour
             Rocket rocket = Instantiate(rocketPrefab, spawn.position, Quaternion.LookRotation(dir));
             rocket.Init(target, transform);
         }
+
+        if (audioSource != null && salvoClip != null)
+            audioSource.PlayOneShot(salvoClip);
 
         nextSalvoTime = Time.time + salvoCooldown;
     }

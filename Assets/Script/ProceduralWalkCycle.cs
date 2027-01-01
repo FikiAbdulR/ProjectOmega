@@ -145,6 +145,9 @@ public class ProceduralWalkCycle : MonoBehaviour
 
     float bobPhase; // 0..1, KONTINU - dari progress kaki yang sedang mengayun, bukan dari lompatan diskrit
 
+    public event System.Action FootLanded;
+    [Tooltip("Langkah yang lebih pendek dari ini tidak bersuara")]
+    public float minStepSoundDistance = 0.08f;
     public void SetGrounded(bool grounded) => externalGrounded = grounded;
     public void SetSprinting(bool sprinting) => isSprinting = sprinting;
 
@@ -221,6 +224,11 @@ public class ProceduralWalkCycle : MonoBehaviour
                     f.stepping = false;
                     f.planted = f.stepEnd;
                     f.target.position = f.planted;
+
+                    // tambahan: beri tahu bahwa kaki mendarat
+                    Vector3 move = f.stepEnd - f.stepStart;
+                    move.y = 0f;
+                    if (move.magnitude > minStepSoundDistance) FootLanded?.Invoke();
                 }
                 else anyStepping = true;
             }

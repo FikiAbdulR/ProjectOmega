@@ -26,6 +26,7 @@ public class ThirdPersonMovement : MonoBehaviour
     public float rotationSpeed = 10f; // higher = snappier turning to face movement direction (non-aiming)
 
     [Header("Sprint")]
+    public EnergyMeter energyMeter;
     public float sprintMultiplier = 1.8f; // moveSpeed is multiplied by this while sprinting
     public bool sprintOnlyWhenGrounded = true; // if true, holding Shift mid-air does nothing (no air-sprint)
 
@@ -82,7 +83,11 @@ public class ThirdPersonMovement : MonoBehaviour
         bool grounded = controller.isGrounded;
         IsGrounded = grounded;
         bool sprintBlockedByAim = sprintDisabledWhileAiming && IsAiming;
-        IsSprinting = shiftHeld && isMoving && !sprintBlockedByAim && (!sprintOnlyWhenGrounded || grounded);
+        bool wantsSprint = shiftHeld && isMoving && !sprintBlockedByAim && (!sprintOnlyWhenGrounded || grounded);
+        IsSprinting = wantsSprint && (energyMeter == null || energyMeter.CanBoost);
+
+        if (energyMeter != null)
+            energyMeter.Tick(IsSprinting, Time.deltaTime);
 
         // Aim directional speed: while aiming, forward (W) input keeps full
         // speed, but backward (S) and sideways (A/D) input is slowed - the

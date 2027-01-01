@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1199360718951998549}
   - component: {fileID: 8727670416426834035}
   m_Layer: 0
-  m_Name: Bullet
+  m_Name: Bullet_Enemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50,9 +50,9 @@ MonoBehaviour:
   maxDistance: 100
   hitMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 257
   damage: 10
-  debugLogs: 1
+  debugLogs: 0
 --- !u!1 &6126279439509099979
 GameObject:
   m_ObjectHideFlags: 0

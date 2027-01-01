@@ -163,6 +163,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cfaab83d57f0a3b42abf45db2309865e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1142748251946663743}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cfaab83d57f0a3b42abf45db2309865e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 714908120469876834}
   m_SourcePrefab: {fileID: 100100000, guid: cfaab83d57f0a3b42abf45db2309865e, type: 3}
 --- !u!4 &4644134370893429472 stripped
 Transform:
@@ -186,6 +189,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73ed174ed4e36174383b569faa3e2c81, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Weapon
+  weaponName: Rifle
+  aiControlled: 0
+  aiExtraSpread: 2
+  magazineSize: 30
+  reserveAmmo: 90
+  infiniteReserve: 1
+  reloadTime: 2
+  autoReload: 1
   muzzleOffset: {x: 0, y: 0.001, z: 0.0085}
   projectilePool: {fileID: 6174205566850120705}
   fireRate: 10
@@ -196,6 +207,10 @@ MonoBehaviour:
   requireAimToFire: 1
   toggleAim: 0
   muzzleFlash: {fileID: 8566377975650885928}
+  audioSource: {fileID: 714908120469876834}
+  shootClip: {fileID: 8300000, guid: e9b74fcf94ba0bd4a8d82363e1217c9a, type: 3}
+  reloadClip: {fileID: 8300000, guid: 24411c0dc6c227f43ac3053638019a58, type: 3}
+  emptyClip: {fileID: 8300000, guid: 535a1100cf42a6b43ad438ff1ebf5259, type: 3}
   debugLogs: 1
   rayLength: 50
   alwaysShowGizmo: 1
@@ -232,3 +247,100 @@ MonoBehaviour:
   weapon: {fileID: 2371231776712572838}
   fireAction: {fileID: 1120369429361536294, guid: 289c1b55c9541489481df5cc06664110, type: 3}
   aimAction: {fileID: -1430088904986564707, guid: 289c1b55c9541489481df5cc06664110, type: 3}
+--- !u!82 &714908120469876834
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5420248411082891354}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 0.1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 203
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 80
+  Pan2D: 0
+  rolloffMode: 1
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4

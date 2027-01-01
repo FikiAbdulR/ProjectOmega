@@ -23,8 +23,8 @@ public class SprintEffect : MonoBehaviour
                 enemyAI = GetComponentInParent<EnemyAI>();
         }
 
-        if (playerMovement == null && enemyAI == null)
-            Debug.LogWarning("SprintEffect: isi playerMovement atau enemyAI.", this);
+        //if (playerMovement == null && enemyAI == null)
+        //    Debug.LogWarning("SprintEffect: isi playerMovement atau enemyAI.", this);
     }
 
     void Update()

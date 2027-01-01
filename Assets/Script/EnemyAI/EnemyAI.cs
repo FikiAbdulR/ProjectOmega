@@ -1,8 +1,9 @@
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Events;
 
 /// <summary>
-/// Simple 3-state AI: Wandering -> Alert (approach target) -> Attack.
+/// Simple 4-state AI: Wandering -> Alert (approach target) -> Attack, plus Flee when health is low.
 /// Uses NavMeshAgent for movement; ProceduralWalkCycle animates the feet by
 /// reading the body's position/rotation delta, so no extra hookup is needed
 /// besides SetGrounded/SetSprinting below.
@@ -18,6 +19,9 @@ using UnityEngine.AI;
 /// tetap aktif sampai kecepatan NYATA agent turun ke level strafe, lalu mati dan tidak
 /// menyala lagi sampai kembali ke Alert.
 ///
+/// Health: proyektil memanggil TakeDamage(). Di bawah fleeHealthPercent AI kabur,
+/// saat health habis AI berhenti dan event onDeath dipanggil.
+///
 /// Attach to the SAME root GameObject that "body" points to in ProceduralWalkCycle.
 /// Do NOT put a CharacterController / ThirdPersonMovement on the AI
 /// (it conflicts with NavMeshAgent).
@@ -25,7 +29,7 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent))]
 public class EnemyAI : MonoBehaviour
 {
-    public enum State { Wandering, Alert, Attack }
+    public enum State { Wandering, Alert, Attack, Flee }
 
     [Header("References")]
     public Transform target;                 // leave empty to auto-find by targetTag
@@ -38,6 +42,10 @@ public class EnemyAI : MonoBehaviour
     public bool waitForAimReady = true;      // tahan tembakan sampai IK selesai blend
     public bool debugLogs = true;            // log state & status AimIK ke Console untuk mencari masalah
 
+    [Header("Health")]
+    public float maxHealth = 100f;
+    public UnityEvent onDeath;
+
     [Header("Wandering")]
     public float wanderRadius = 10f;         // random point picked within this radius of the current position
     public float wanderSpeed = 1.5f;
@@ -45,7 +53,7 @@ public class EnemyAI : MonoBehaviour
     public float arriveThreshold = 0.4f;
 
     [Header("Detection")]
-    public float sightRange = 15f;
+    public float sightRange = 28f;
     [Range(1f, 360f)] public float fieldOfView = 110f;
     public float closeAwarenessRadius = 3f;  // detects target within this radius regardless of FOV (still needs line of sight)
     public LayerMask obstacleMask = ~0;      // layers that block vision (walls etc). Exclude the target's own layer if possible
@@ -60,10 +68,10 @@ public class EnemyAI : MonoBehaviour
     public float alertTurnSpeed = 8f;        // used when facing target while standing still
 
     [Header("Attack")]
-    public float attackRange = 8f;            // jarak masuk state Attack (sekarang jarak menengah, bukan jarak dekat)
-    public float attackExitBuffer = 1.5f;     // jarak ekstra sebelum keluar dari Attack
-    public float preferredDistance = 6f;      // jarak ideal dari player
-    public float tooCloseDistance = 3.5f;     // di bawah ini AI mundur menjauh
+    public float attackRange = 20f;           // jarak masuk state Attack
+    public float attackExitBuffer = 3f;       // jarak ekstra sebelum keluar dari Attack
+    public float preferredDistance = 14f;     // jarak ideal dari player
+    public float tooCloseDistance = 6f;       // di bawah ini AI mundur menjauh
     public float strafeSpeed = 2f;            // kecepatan saat mengitari player
     public float retreatSpeed = 3.5f;         // kecepatan saat mundur
     public float strafeStep = 2.5f;           // seberapa jauh titik tujuan strafe per repath
@@ -78,7 +86,18 @@ public class EnemyAI : MonoBehaviour
     public float maxFireAngle = 25f;          // AI hanya menembak jika menghadap player dalam sudut ini (derajat)
     public bool useDirector = true;           // true = giliran tembak diatur AIDirector (otomatis, tanpa assign)
 
+    [Header("Flee")]
+    [Range(0f, 1f)] public float fleeHealthPercent = 0.2f;
+    public float fleeSpeed = 4.5f;
+    public float fleeSafeDistance = 22f;      // berhenti kabur jika sudah sejauh ini
+    public float fleeStep = 6f;               // jarak tiap titik tujuan
+    public float fleeZigzagAngle = 35f;       // besar manuver zigzag (derajat)
+    public float fleeZigzagInterval = 0.8f;   // ganti arah zigzag tiap sekian detik
+    public float fleeRepathInterval = 0.3f;
+
     public State CurrentState { get; private set; } = State.Wandering;
+    public float CurrentHealth => Mathf.Max(0f, maxHealth - damageTaken);
+    public bool IsDead { get; private set; }
 
     // --- Dibaca oleh SprintEffect / walk cycle ---
     public bool IsSprinting => sprintActive;
@@ -96,6 +115,8 @@ public class EnemyAI : MonoBehaviour
     float attackTimer;
     int burstRemaining;
     bool sprintActive;
+    float damageTaken;
+    bool fleeResting;
 
     void Awake()
     {
@@ -165,7 +186,48 @@ public class EnemyAI : MonoBehaviour
             case State.Wandering: UpdateWandering(canSee); break;
             case State.Alert: UpdateAlert(canSee); break;
             case State.Attack: UpdateAttack(canSee); break;
+            case State.Flee: UpdateFlee(); break;
         }
+    }
+
+    // ---------------------------------------------------------------- Health
+
+    public void TakeDamage(float amount)
+    {
+        if (IsDead || amount <= 0f) return;
+
+        damageTaken += amount;
+
+        if (CurrentHealth <= 0f) { Die(); return; }
+        if (CurrentState == State.Flee) return;
+
+        if (CurrentHealth < maxHealth * fleeHealthPercent)
+        {
+            EnterState(State.Flee);
+        }
+        else if (CurrentState == State.Wandering && target != null)
+        {
+            // Ditembak saat belum sadar: datangi posisi player
+            lastKnownPos = target.position;
+            timeSinceSeen = 0f;
+            EnterState(State.Alert);
+        }
+    }
+
+    void Die()
+    {
+        IsDead = true;
+
+        if (agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+            agent.isStopped = true;
+        }
+        if (aimIK != null) aimIK.SetAiming(false);
+        if (walkCycle != null) walkCycle.SetSprinting(false);
+
+        enabled = false; // AI berhenti, OnDisable melepas dari AIDirector
+        onDeath?.Invoke();
     }
 
     // ---------------------------------------------------------------- Sprint
@@ -237,6 +299,18 @@ public class EnemyAI : MonoBehaviour
                 strafeTimer = Random.Range(strafeSwitchTime.x, strafeSwitchTime.y);
                 repathTimer = 0f;
                 attackTimer = 0.3f;             // sedikit jeda reaksi sebelum burst pertama
+                break;
+
+            case State.Flee:
+                agent.isStopped = false;
+                agent.updateRotation = true;    // hadap ke arah lari
+                agent.autoBraking = false;
+                agent.stoppingDistance = 0f;
+                agent.speed = fleeSpeed;
+                strafeDir = Random.value < 0.5f ? -1f : 1f;
+                strafeTimer = fleeZigzagInterval;
+                repathTimer = 0f;
+                fleeResting = false;
                 break;
         }
     }
@@ -326,6 +400,70 @@ public class EnemyAI : MonoBehaviour
         // Keluar dari Attack kalau player terlalu jauh / hilang dari pandangan
         if (dist > attackRange + attackExitBuffer || (!canSee && timeSinceSeen > 1f))
             EnterState(State.Alert);
+    }
+
+    // ---------------------------------------------------------------- Flee
+
+    void UpdateFlee()
+    {
+        if (target == null) return;
+
+        float dist = FlatDistance(transform.position, target.position);
+
+        // Sudah aman: diam. Kabur lagi jika player mendekat
+        if (dist >= fleeSafeDistance) fleeResting = true;
+        else if (dist < fleeSafeDistance * 0.8f) fleeResting = false;
+
+        if (fleeResting)
+        {
+            if (agent.hasPath) agent.ResetPath();
+            return;
+        }
+
+        strafeTimer -= Time.deltaTime;
+        if (strafeTimer <= 0f)
+        {
+            strafeDir = -strafeDir;
+            strafeTimer = fleeZigzagInterval;
+        }
+
+        repathTimer -= Time.deltaTime;
+        if (repathTimer <= 0f)
+        {
+            repathTimer = fleeRepathInterval;
+            PickFleeDestination();
+        }
+    }
+
+    void PickFleeDestination()
+    {
+        Vector3 away = transform.position - target.position;
+        away.y = 0f;
+        away = away.sqrMagnitude > 0.001f ? away.normalized : -transform.forward;
+
+        // Coba beberapa arah, pilih titik yang paling jauh dari player
+        float[] angles = { 0f, 30f, -30f, 60f, -60f, 90f, -90f, 135f, -135f };
+        NavMeshPath path = new NavMeshPath();
+        Vector3 best = transform.position;
+        float bestScore = float.MinValue;
+
+        foreach (float angle in angles)
+        {
+            Vector3 dir = Quaternion.Euler(0f, angle + fleeZigzagAngle * strafeDir, 0f) * away;
+            Vector3 candidate = transform.position + dir * fleeStep;
+
+            if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, NavMesh.AllAreas)) continue;
+            if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+
+            float score = FlatDistance(hit.position, target.position) - Mathf.Abs(angle) * 0.02f;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = hit.position;
+            }
+        }
+
+        if (bestScore > float.MinValue) agent.SetDestination(best);
     }
 
     // ---------------------------------------------------------------- Weapon

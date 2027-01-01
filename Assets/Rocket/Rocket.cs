@@ -1,8 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
 public class Rocket : MonoBehaviour
 {
+    // Semua rocket yang sedang aktif, dipakai oleh MissileWarningUI
+    public static readonly List<Rocket> Active = new List<Rocket>();
+
     [Header("Phase 1 - Scatter (flies in its launch direction)")]
     public float launchSpeed = 8f;
     public float scatterDuration = 0.8f;
@@ -21,7 +25,7 @@ public class Rocket : MonoBehaviour
     public float seekerFOV = 60f;
 
     [Header("Decoy")]
-    public float decoyRange = 25f;     // NEW: flare hanya bisa mengecoh dalam jarak ini
+    public float decoyRange = 25f;     // flare hanya bisa mengecoh dalam jarak ini
     public float arriveDistance = 3f;  // jarak ke posisi flare yang dianggap "sudah sampai"
 
     [Header("General")]
@@ -34,6 +38,7 @@ public class Rocket : MonoBehaviour
 
     Transform target;
     Transform owner;
+    Transform lockedTransform; // apa yang sedang dikunci
     Vector3 lastKnownPosition;
     float updateTimer;
     float age;
@@ -49,6 +54,14 @@ public class Rocket : MonoBehaviour
 
         foreach (var col in GetComponentsInChildren<Collider>())
             col.isTrigger = true;
+    }
+
+    void OnEnable() { Active.Add(this); }
+    void OnDisable() { Active.Remove(this); }
+
+    public bool IsLockedOn(Transform player)
+    {
+        return !decoyed && lockedTransform != null && lockedTransform.IsChildOf(player);
     }
 
     public void Init(Transform player, Transform launcher)
@@ -76,7 +89,10 @@ public class Rocket : MonoBehaviour
             homingStarted = true;
 
             if (!ScanForHeat(false) && target != null)
+            {
                 lastKnownPosition = target.position;
+                lockedTransform = target;
+            }
 
             updateTimer = Mathf.Max(0.01f, trackUpdateInterval);
         }
@@ -147,7 +163,7 @@ public class Rocket : MonoBehaviour
 
             if (distSqr > rangeSqr) continue;
 
-            // NEW: flare di luar radius decoy tidak dianggap sama sekali
+            // Flare di luar radius decoy tidak dianggap sama sekali
             if (src.isDecoy && distSqr > decoyRangeSqr) continue;
 
             if (useFOV && Vector3.Angle(forward, toSrc) > seekerFOV) continue;
@@ -163,8 +179,12 @@ public class Rocket : MonoBehaviour
             }
         }
 
-        if (best == null) return false;
+        if (best == null)
+        {
+            return false;
+        }
 
+        lockedTransform = best.transform;
         lastKnownPosition = best.transform.position;
 
         // Terkecoh, tidak akan mengunci player lagi
@@ -211,7 +231,7 @@ public class Rocket : MonoBehaviour
         Gizmos.DrawRay(transform.position, left * seekerRange);
         Gizmos.DrawRay(transform.position, right * seekerRange);
 
-        // NEW: radius decoy
+        // Radius decoy
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(transform.position, decoyRange);
     }

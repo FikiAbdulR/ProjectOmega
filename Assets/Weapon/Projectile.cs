@@ -85,9 +85,12 @@ public class Projectile : MonoBehaviour
     {
         if (debugLogs) Debug.Log($"Projectile hit: {hit.collider.name} at distance {traveled + hit.distance:F2}", hit.collider);
 
-        // Tempat untuk logika kena target, misalnya:
-        // hit.collider.GetComponentInParent<Health>()?.TakeDamage(damage);
-        // atau spawn efek impact (sebaiknya juga lewat pooling).
+        EnemyAI enemy = hit.collider.GetComponentInParent<EnemyAI>();
+        if (enemy != null) { enemy.TakeDamage(damage); return; }
+
+        DamageReceiver receiver = hit.collider.GetComponentInParent<DamageReceiver>();
+        if (receiver != null && receiver.health != null)
+            receiver.health.TakeDamage(damage);
     }
 
     void Despawn()
