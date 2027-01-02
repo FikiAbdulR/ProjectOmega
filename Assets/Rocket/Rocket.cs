@@ -46,11 +46,14 @@ public class Rocket : MonoBehaviour
     bool decoyed;   // pernah mengunci flare, tidak scan lagi
     bool ballistic; // sudah melewati flare, terbang lurus tanpa kendali
     Rigidbody rb;
+    MissilePool pool;
+    TrailRenderer[] trails;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
         rb.isKinematic = true;
+        trails = GetComponentsInChildren<TrailRenderer>(true);
 
         foreach (var col in GetComponentsInChildren<Collider>())
             col.isTrigger = true;
@@ -68,12 +71,44 @@ public class Rocket : MonoBehaviour
     {
         target = player;
         owner = launcher;
-        Destroy(gameObject, lifetime);
+    }
+
+    public void SetPool(MissilePool missilePool) => pool = missilePool;
+
+    // Reset semua state sebelum missile dipakai ulang
+    public void Spawn(Vector3 position, Quaternion rotation)
+    {
+        transform.SetPositionAndRotation(position, rotation);
+
+        age = 0f;
+        updateTimer = 0f;
+        homingStarted = false;
+        decoyed = false;
+        ballistic = false;
+        lockedTransform = null;
+        lastKnownPosition = position;
+
+        gameObject.SetActive(true);
+        rb.position = position;
+        rb.rotation = rotation;
+
+        foreach (var trail in trails) trail.Clear();
+    }
+
+    void ReturnToPool()
+    {
+        if (pool != null) pool.Return(this);
+        else Destroy(gameObject); // pool sudah tidak ada
     }
 
     void FixedUpdate()
     {
         age += Time.fixedDeltaTime;
+        if (age >= lifetime)
+        {
+            ReturnToPool();
+            return;
+        }
 
         // ---------- Phase 1: scatter ----------
         if (age < scatterDuration)
@@ -196,6 +231,7 @@ public class Rocket : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        if (!gameObject.activeSelf) return; // sudah meledak
         if (owner != null && other.transform.IsChildOf(owner)) return;
         if (other.GetComponentInParent<Rocket>() != null) return;
 
@@ -216,7 +252,7 @@ public class Rocket : MonoBehaviour
             // hit.GetComponent<PlayerHealth>()?.TakeDamage(25);
         }
 
-        Destroy(gameObject);
+        ReturnToPool();
     }
 
     void OnDrawGizmosSelected()

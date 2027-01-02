@@ -131,7 +131,7 @@ AudioSource:
   Priority: 128
   DopplerLevel: 0
   MinDistance: 1
-  MaxDistance: 20
+  MaxDistance: 30
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0
@@ -15475,7 +15475,7 @@ AudioSource:
   Priority: 128
   DopplerLevel: 0
   MinDistance: 1
-  MaxDistance: 15
+  MaxDistance: 30
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0
@@ -15772,6 +15772,7 @@ GameObject:
   - component: {fileID: 7427106284705919320}
   - component: {fileID: 4937319312161885754}
   - component: {fileID: 1825535418123410534}
+  - component: {fileID: 8731231665796318254}
   m_Layer: 9
   m_Name: Mecha-AI
   m_TagString: Untagged
@@ -15820,10 +15821,10 @@ MonoBehaviour:
   onDeath:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 7526733380784319570}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 8731231665796318254}
+        m_TargetAssemblyTypeName: EnemyDefeat, Assembly-CSharp
+        m_MethodName: Defeat
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -16043,9 +16044,9 @@ AudioSource:
   Priority: 160
   DopplerLevel: 1
   MinDistance: 1
-  MaxDistance: 50
+  MaxDistance: 20
   Pan2D: 0
-  rolloffMode: 0
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -16118,6 +16119,31 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &8731231665796318254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7526733380784319570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5dfa931f7583214d816c5a745ec7c42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefeat
+  animator: {fileID: 3807847923371375493}
+  defeatTrigger: Defeat
+  scriptsToDisable:
+  - {fileID: 7200816897168136962}
+  - {fileID: 1785410995401025441}
+  - {fileID: 3354320077270823118}
+  - {fileID: 4937319312161885754}
+  rigsToDisable:
+  - {fileID: 9023868816274418461}
+  - {fileID: 7782560294134806834}
+  agent: {fileID: 4375598034024504931}
+  loopingSounds:
+  - {fileID: 1825535418123410534}
 --- !u!1 &7650151143803123204
 GameObject:
   m_ObjectHideFlags: 0
@@ -21482,6 +21508,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 9
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 590904a3f8398f84f953cfb1d205a480, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 891c6b9670f387c41bcffd9887437218, type: 2}
     - target: {fileID: 6138097129386935771, guid: 590904a3f8398f84f953cfb1d205a480, type: 3}
       propertyPath: m_Layer
       value: 9
@@ -21641,6 +21671,11 @@ Transform:
 --- !u!4 &3723983830701020446 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -3018366421328899318, guid: 590904a3f8398f84f953cfb1d205a480, type: 3}
+  m_PrefabInstance: {fileID: 7328100048619882004}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &3807847923371375493 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 590904a3f8398f84f953cfb1d205a480, type: 3}
   m_PrefabInstance: {fileID: 7328100048619882004}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &3976171670802252581 stripped

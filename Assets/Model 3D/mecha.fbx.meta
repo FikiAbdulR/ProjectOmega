@@ -96,7 +96,7 @@ ModelImporter:
       scale: {x: 0.99999994, y: 1.0000001, z: 1}
     - name: Cube.003
       parentName: Bone
-      position: {x: 9.0949465e-14, y: 0.0012403202, z: -0.0005199054}
+      position: {x: 9.094946e-14, y: 0.0012403202, z: -0.0005199054}
       rotation: {x: -0.7071069, y: 1.0571118e-11, z: -1.5193468e-11, w: 0.7071067}
       scale: {x: 1, y: 0.9999999, z: 1}
     - name: Bone.001
@@ -131,17 +131,17 @@ ModelImporter:
       scale: {x: 0.99999917, y: 0.99999946, z: 0.99999964}
     - name: Cube.006
       parentName: Bone.001_L.001
-      position: {x: 0.000000053644175, y: 0.00000016331671, z: -0.0000010360777}
+      position: {x: 0.000000053644175, y: 0.00000016331668, z: -0.0000010360777}
       rotation: {x: 0.7079856, y: 0.0023263542, z: -0.0023146442, w: 0.70621926}
       scale: {x: 0.99999666, y: 1.0000001, z: 0.9999994}
     - name: Bone.001_L.002
       parentName: Bone.001_L.001
-      position: {x: 2.7939675e-11, y: 0.0051015206, z: 1.4901161e-10}
+      position: {x: 2.7939675e-11, y: 0.0051015196, z: 1.4901161e-10}
       rotation: {x: 0.052449375, y: 0.2835759, z: -0.13239633, w: 0.94831693}
       scale: {x: 1.0000001, y: 0.9999999, z: 1}
     - name: Cube.014
       parentName: Bone.001_L.002
-      position: {x: -0.00000001490116, y: -0.000000016093253, z: -0.000000002980232}
+      position: {x: -0.0000000149011585, y: -0.000000016093253, z: -0.0000000029802318}
       rotation: {x: 0.9185941, y: 0.0035495597, z: 0.001323893, w: 0.39518416}
       scale: {x: 0.9999964, y: 1.0049998, z: 1.0016334}
     - name: Bone.001_L.003
@@ -151,7 +151,7 @@ ModelImporter:
       scale: {x: 1, y: 0.9999998, z: 0.99999994}
     - name: Cube.017
       parentName: Bone.001_L.003
-      position: {x: -0.0000006586313, y: -0.0007806019, z: -0.00026896968}
+      position: {x: -0.0000006586312, y: -0.0007806019, z: -0.00026896968}
       rotation: {x: 0.5406195, y: 0.46398753, z: 0.51398563, w: 0.4777708}
       scale: {x: 1.0032434, y: 1.0033834, z: 1.0000051}
     - name: Bone.001_L.003_end
@@ -161,7 +161,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Bone.001_R.001
       parentName: Bone.001
-      position: {x: -0.007255291, y: 0.004993561, z: 0.00005157897}
+      position: {x: -0.007255291, y: 0.004993561, z: 0.00005157896}
       rotation: {x: 0.98540896, y: -0.14615656, z: -0.031065801, w: 0.08150146}
       scale: {x: 0.9999998, y: 1, z: 0.9999997}
     - name: Cube.008
@@ -176,12 +176,12 @@ ModelImporter:
       scale: {x: 1.0000002, y: 1.0000001, z: 1.0000006}
     - name: Cube.009
       parentName: Bone.001_R.002
-      position: {x: -0.000000010728836, y: 0.00000003516674, z: -0.0000000020861624}
+      position: {x: -0.000000010728836, y: 0.00000003516674, z: -0.0000000020861621}
       rotation: {x: 0.91813725, y: -0.0030360308, z: -0.0012465784, w: 0.39624897}
       scale: {x: 0.99999803, y: 1.0049974, z: 1.0016321}
     - name: Bone.001_R.003
       parentName: Bone.001_R.002
-      position: {x: 5.9604643e-10, y: 0.00732606, z: 3.72529e-10}
+      position: {x: 5.9604643e-10, y: 0.00732606, z: 3.7252898e-10}
       rotation: {x: -0.06452822, y: 0.017494945, z: -0.029326465, w: 0.99733144}
       scale: {x: 0.99999994, y: 1, z: 0.9999999}
     - name: Cube.007
@@ -211,7 +211,7 @@ ModelImporter:
       scale: {x: 1.0000002, y: 0.9999998, z: 0.9999999}
     - name: Cube.029
       parentName: Bone_L.002
-      position: {x: 0.0000000011920929, y: 0.0000000041723247, z: -0.0000000020861624}
+      position: {x: 0.0000000011920929, y: 0.0000000041723243, z: -0.0000000020861621}
       rotation: {x: 0.5889983, y: 0.046001967, z: -0.03361172, w: 0.8061235}
       scale: {x: 1.0000005, y: 0.99999964, z: 0.99999964}
     - name: Bone_L.003
@@ -241,17 +241,17 @@ ModelImporter:
       scale: {x: 0.08241101, y: 0.1989424, z: 0.13888468}
     - name: Bone_R.002
       parentName: Bone_R.001
-      position: {x: 2.235174e-10, y: 0.0063928613, z: -7.4505804e-11}
+      position: {x: 2.235174e-10, y: 0.006392861, z: -7.4505804e-11}
       rotation: {x: -0.16598913, y: 0.10548659, z: -0.024176873, w: 0.9801713}
       scale: {x: 0.99999964, y: 1, z: 0.9999998}
     - name: Cube.004
       parentName: Bone_R.002
-      position: {x: -0.000060787494, y: 0.00005054295, z: -0.000011331438}
+      position: {x: -0.000060787494, y: 0.00005054295, z: -0.000011331436}
       rotation: {x: 0.5903201, y: -0.01779044, z: 0.00858535, w: 0.8069275}
       scale: {x: 1, y: 1.0000014, z: 1.0000002}
     - name: Bone_R.003
       parentName: Bone_R.002
-      position: {x: -6.5192574e-11, y: 0.008608105, z: 5.215406e-10}
+      position: {x: -6.519257e-11, y: 0.008608105, z: 5.2154053e-10}
       rotation: {x: 0.7498766, y: -0.07225335, z: 0.08793221, w: 0.651715}
       scale: {x: 0.9999998, y: 0.9999999, z: 0.99999994}
     - name: Cube.005
@@ -266,7 +266,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Bone.001_L.004
       parentName: mecha(Clone)
-      position: {x: 0.009316898, y: 0.0065466245, z: -0.002849457}
+      position: {x: 0.009316898, y: 0.0065466235, z: -0.0028494569}
       rotation: {x: -0.13266687, y: -0.15838985, z: -0.03110691, w: 0.9779287}
       scale: {x: 0.99999994, y: 0.9999998, z: 1}
     - name: Bone.001_L.004_end
@@ -281,17 +281,17 @@ ModelImporter:
       scale: {x: 0.99999994, y: 0.9999999, z: 1}
     - name: Bone.001_R.004_end
       parentName: Bone.001_R.004
-      position: {x: -0, y: 0.0028044505, z: 0}
+      position: {x: -0, y: 0.00280445, z: 0}
       rotation: {x: 0, y: -0, z: -0, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: Bone_L.004
       parentName: mecha(Clone)
-      position: {x: 0.006877749, y: -0.00086912455, z: -0.014214786}
+      position: {x: 0.0068777488, y: -0.00086912443, z: -0.014214786}
       rotation: {x: 0, y: 0, z: -0.16332039, w: 0.9865731}
       scale: {x: 1, y: 1, z: 1}
     - name: Bone_L.004_end
       parentName: Bone_L.004
-      position: {x: -0, y: 0.005858591, z: 0}
+      position: {x: -0, y: 0.0058585904, z: 0}
       rotation: {x: 0, y: -0, z: -0, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: Bone_R.004
@@ -306,22 +306,22 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Bone_L.005
       parentName: mecha(Clone)
-      position: {x: 0.005825338, y: 0.0061960886, z: -0.0075078825}
+      position: {x: 0.0058253375, y: 0.0061960886, z: -0.0075078825}
       rotation: {x: 0, y: -0, z: -0, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: Bone_L.005_end
       parentName: Bone_L.005
-      position: {x: -0, y: 0.0034478323, z: 0}
+      position: {x: -0, y: 0.003447832, z: 0}
       rotation: {x: 0, y: -0, z: -0, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: Bone_R.005
       parentName: mecha(Clone)
-      position: {x: -0.005825338, y: 0.0061960886, z: -0.0075078825}
+      position: {x: -0.0058253375, y: 0.0061960886, z: -0.0075078825}
       rotation: {x: 0, y: -0, z: -0, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: Bone_R.005_end
       parentName: Bone_R.005
-      position: {x: -0, y: 0.0034478323, z: 0}
+      position: {x: -0, y: 0.003447832, z: 0}
       rotation: {x: 0, y: -0, z: -0, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: Bone.001_L.005
@@ -336,12 +336,12 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Bone.001_R.005
       parentName: mecha(Clone)
-      position: {x: -0.008673, y: -0.0031850801, z: -0.0017410072}
+      position: {x: -0.008673, y: -0.00318508, z: -0.0017410072}
       rotation: {x: 0.9912772, y: -0.0000000057608607, z: -0.13179313, w: -0.000000043330108}
       scale: {x: 1, y: 1, z: 1}
     - name: Bone.001_R.005_end
       parentName: Bone.001_R.005
-      position: {x: -0, y: 0.0030297057, z: 0}
+      position: {x: -0, y: 0.0030297055, z: 0}
       rotation: {x: 0, y: -0, z: -0, w: 1}
       scale: {x: 1, y: 1, z: 1}
     armTwist: 0.5

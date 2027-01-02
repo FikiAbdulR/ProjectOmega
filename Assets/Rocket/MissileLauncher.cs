@@ -3,7 +3,7 @@ using UnityEngine;
 public class MissileLauncher : MonoBehaviour
 {
     [Header("References")]
-    public Rocket rocketPrefab;
+    public MissilePool missilePool;   // child "HomingMissilePool"
     public Transform muzzle;          // where rockets spawn (empty child, Z axis pointing out)
     public Transform target;          // the player
     public AudioSource audioSource;
@@ -20,9 +20,14 @@ public class MissileLauncher : MonoBehaviour
 
     float nextSalvoTime;
 
+    void Awake()
+    {
+        if (missilePool == null) missilePool = GetComponentInChildren<MissilePool>();
+    }
+
     void Update()
     {
-        if (target == null || rocketPrefab == null) return;
+        if (target == null || missilePool == null) return;
         if (Time.time < nextSalvoTime) return;
 
         if (Vector3.Distance(transform.position, target.position) <= detectionRange)
@@ -40,8 +45,8 @@ public class MissileLauncher : MonoBehaviour
             // Random launch direction inside the spread cone (180 = full sphere)
             Vector3 dir = Vector3.Slerp(spawn.forward, Random.onUnitSphere, spreadAngle / 180f);
 
-            Rocket rocket = Instantiate(rocketPrefab, spawn.position, Quaternion.LookRotation(dir));
-            rocket.Init(target, transform);
+            Rocket rocket = missilePool.Get(spawn.position, Quaternion.LookRotation(dir));
+            if (rocket != null) rocket.Init(target, transform);
         }
 
         if (audioSource != null && salvoClip != null)
